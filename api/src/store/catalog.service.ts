@@ -27,6 +27,10 @@ export interface ProductView {
   club: ClubSummary | null;
   /** O estoque exato não é exposto: só se tem e se está acabando. */
   sizes: { size: string; available: boolean; few: boolean }[];
+  /** Foto do produto oficial, relativa à base da API (null = arte gerada com as cores do clube). */
+  image: string | null;
+  /** Página do produto na loja oficial do clube. */
+  sourceUrl: string | null;
 }
 
 const SORTS = {
@@ -50,7 +54,8 @@ const PAGE_SIZE = 24;
 const likeEscape = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 const PRODUCT_SELECT = (sql: Sql) => sql`
-  select p.id, p.slug, p.name, p.description, p.category, p.price_cents, p.compare_at_cents, p.featured,
+  select p.id, p.slug, p.name, p.description, p.category, p.price_cents, p.compare_at_cents, p.featured, p.source_url,
+    case when p.image_url is null then null else '/store/products/' || p.slug || '/image?v=' || extract(epoch from p.updated_at)::bigint end as image,
     case when c.id is null then null else json_build_object(
       'id', c.id, 'slug', c.slug, 'name', c.name, 'shortName', c.short_name, 'abbreviation', c.abbreviation,
       'logoUrl', c.logo_url, 'primaryColor', c.primary_color, 'secondaryColor', c.secondary_color, 'kitPattern', c.kit_pattern
@@ -74,6 +79,8 @@ interface ProductRow {
   featured: boolean;
   club: ClubSummary | null;
   sizes: ProductView['sizes'];
+  image: string | null;
+  source_url: string | null;
 }
 
 const toView = (r: ProductRow): ProductView => ({
@@ -87,6 +94,8 @@ const toView = (r: ProductRow): ProductView => ({
   featured: r.featured,
   club: r.club,
   sizes: r.sizes,
+  image: r.image,
+  sourceUrl: r.source_url,
 });
 
 export class CatalogService {

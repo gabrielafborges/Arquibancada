@@ -19,6 +19,11 @@ import type { CardGateway } from './payments/stripe.gateway.js';
 import { CatalogService } from './store/catalog.service.js';
 import { OrderService } from './store/orders.service.js';
 import { storeRoutes } from './store/store.routes.js';
+import { ProductImageService } from './store/official/import.js';
+import { storeSources } from './store/official/clubs/index.js';
+import type { StoreSource } from './store/official/types.js';
+import { ImageResizer } from './shared/image-resizer.js';
+import { httpGetBytes } from './football/squads/http.js';
 import { FootballService } from './football/football.service.js';
 import { footballRoutes } from './football/football.routes.js';
 import { squadSources } from './football/squads/clubs/index.js';
@@ -37,9 +42,13 @@ export interface AppDeps {
   espnFetch?: JsonFetcher;
   /** Elencos dos sites dos clubes (nos testes, um falso). */
   squads?: SquadService;
+  /** Baixa a foto original dos produtos oficiais (nos testes, uma falsa). */
+  productImageBytes?: (url: string) => Promise<Buffer>;
+  /** Lojas oficiais (define de quais domínios as fotos dos produtos podem vir). */
+  officialStores?: ReadonlyMap<string, StoreSource>;
 }
 
-export function createApp({ sql, env, card, espnFetch, squads = new SquadService(squadSources), csrfExempt = (p) => p.startsWith('/api/webhooks/') }: AppDeps) {
+export function createApp({ sql, env, card, espnFetch, squads = new SquadService(squadSources), productImageBytes = httpGetBytes, officialStores = storeSources, csrfExempt = (p) => p.startsWith('/api/webhooks/') }: AppDeps) {
   const app = express();
   const cookies = new SessionCookies(env);
   const limits = createRateLimits(env.NODE_ENV !== 'test');
@@ -77,7 +86,7 @@ export function createApp({ sql, env, card, espnFetch, squads = new SquadService
   app.use('/api/auth', authRoutes(new AuthService(sql, env), cookies, limits));
 
   app.use('/api/football', footballRoutes(new FootballService(sql), new HomeFeedService(sql, espnFetch), new MatchCenterService(sql, espnFetch), squads));
-  app.use('/api/store', storeRoutes(new CatalogService(sql), orders, env.NODE_ENV !== 'test'));
+  app.use('/api/store', storeRoutes(new CatalogService(sql), orders, new ProductImageService(sql, officialStores, new ImageResizer(productImageBytes, 640, 600)), env.NODE_ENV !== 'test'));
   if (env.PIX_SANDBOX) app.use('/api/sandbox-bank', sandboxBankRoutes(pix));
 
   // Todas as rotas de admin passam por requireAdmin, inclusive as que ainda não existem.

@@ -93,6 +93,8 @@ export class AdminStoreService {
     return this.sql`
       select p.id, p.slug, p.name, p.description, p.category, p.club_id as "clubId", c.short_name as "clubName",
         p.price_cents as "priceCents", p.compare_at_cents as "compareAtCents", p.active, p.featured, p.updated_at as "updatedAt",
+        p.origin, p.source_url as "sourceUrl",
+        case when p.image_url is null then null else '/store/products/' || p.slug || '/image?v=' || extract(epoch from p.updated_at)::bigint end as image,
         coalesce((select json_agg(json_build_object('size', v.size, 'stock', v.stock)
           order by array_position(array['P','M','G','GG','XG','U'], v.size)) from product_variants v where v.product_id = p.id), '[]') as sizes,
         (select coalesce(sum(stock), 0)::int from product_variants v where v.product_id = p.id) as "totalStock"

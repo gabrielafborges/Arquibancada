@@ -28,6 +28,10 @@ export interface Product {
   featured: boolean;
   club: Club | null;
   sizes: { size: Size; available: boolean; few: boolean }[];
+  /** Foto da loja oficial (caminho na API); null = camisa desenhada. */
+  image: string | null;
+  /** Página do produto na loja oficial do clube. */
+  sourceUrl: string | null;
 }
 
 export interface ProductPage {
@@ -52,6 +56,7 @@ export interface QuoteLine {
   slug?: string;
   category?: Category;
   club?: ClubArt | null;
+  image?: string | null;
   unitPriceCents?: number;
   lineTotalCents?: number;
   maxQuantity?: number;
@@ -93,7 +98,7 @@ export interface Order extends Totals {
   paymentMethod: 'pix' | 'card';
   couponCode: string | null;
   shipping: Shipping;
-  items: { name: string; size: string; unitPriceCents: number; quantity: number; slug: string | null; category: Category | null; club: ClubArt | null }[];
+  items: { name: string; size: string; unitPriceCents: number; quantity: number; slug: string | null; category: Category | null; club: ClubArt | null; image: string | null }[];
   pix: { code: string; qrDataUrl: string } | null;
   trackingCode: string | null;
   paidAt: string | null;

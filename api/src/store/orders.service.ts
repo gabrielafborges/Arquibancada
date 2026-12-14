@@ -28,6 +28,7 @@ interface StockRow {
   stock: number;
   club: { primaryColor: string; secondaryColor: string; kitPattern: string; abbreviation: string } | null;
   category: string;
+  image: string | null;
 }
 
 interface OrderRow {
@@ -65,6 +66,7 @@ async function loadStock(tx: Tx, items: { productId: string; size: string }[], l
   const sizes = items.map((i) => i.size);
   return tx<StockRow[]>`
     select p.id as product_id, v.id as variant_id, p.name, p.slug, v.size, p.price_cents, p.active, v.stock, p.category,
+      case when p.image_url is null then null else '/store/products/' || p.slug || '/image?v=' || extract(epoch from p.updated_at)::bigint end as image,
       case when c.id is null then null else json_build_object('primaryColor', c.primary_color, 'secondaryColor', c.secondary_color,
         'kitPattern', c.kit_pattern, 'abbreviation', c.abbreviation) end as club
     from unnest(${ids}::uuid[], ${sizes}::text[]) as want(pid, size)
@@ -116,6 +118,7 @@ export class OrderService {
         slug: row.slug,
         category: row.category,
         club: row.club,
+        image: row.image,
         unitPriceCents: row.price_cents,
         lineTotalCents: row.price_cents * quantity,
         maxQuantity: Math.min(row.stock, MAX_QTY),
@@ -342,6 +345,7 @@ export class OrderService {
     if (!o) throw notFound('Pedido');
     const items = await this.sql`
       select i.product_name as name, i.size, i.unit_price_cents as "unitPriceCents", i.quantity, p.slug, p.category,
+        case when p.image_url is null then null else '/store/products/' || p.slug || '/image?v=' || extract(epoch from p.updated_at)::bigint end as image,
         case when c.id is null then null else json_build_object('primaryColor', c.primary_color, 'secondaryColor', c.secondary_color,
           'kitPattern', c.kit_pattern, 'abbreviation', c.abbreviation) end as club
       from order_items i left join products p on p.id = i.product_id left join clubs c on c.id = p.club_id

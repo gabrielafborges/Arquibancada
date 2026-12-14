@@ -18,6 +18,10 @@ export interface AdminProduct {
   updatedAt: string;
   sizes: { size: Size; stock: number }[];
   totalStock: number;
+  origin: 'admin' | 'seed' | 'official';
+  /** Foto da loja oficial (caminho na API). */
+  image: string | null;
+  sourceUrl: string | null;
 }
 
 export type ProductInput = Pick<AdminProduct, 'name' | 'description' | 'category' | 'clubId' | 'priceCents' | 'compareAtCents' | 'active' | 'featured' | 'sizes'> & { slug?: string };

@@ -7,19 +7,19 @@ import { StoreApiService } from '@core/store/store-api.service';
 import type { Product, Size } from '@core/store/store.models';
 import { BrlPipe } from '@shared/brl.pipe';
 import { ClubCrestComponent } from '@shared/club-crest.component';
-import { JerseyArtComponent } from '@shared/jersey-art.component';
+import { ProductImageComponent } from '@shared/product-image.component';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, BrlPipe, JerseyArtComponent, ClubCrestComponent],
+  imports: [RouterLink, BrlPipe, ProductImageComponent, ClubCrestComponent],
   template: `
     <section class="page">
       <div class="container">
         <a class="link back" routerLink="/loja">← Voltar para a loja</a>
         @switch (state()) {
           @case ('loading') {
-            <div class="layout"><div class="skeleton stage"></div><div class="skeleton" style="height: 360px"></div></div>
+            <div class="layout"><div class="skeleton showcase"></div><div class="skeleton" style="height: 360px"></div></div>
           }
           @case ('missing') {
             <div class="form-card"><h1>Produto não encontrado</h1><p>Ele pode ter saído da loja.</p><a class="btn btn-primary" routerLink="/loja">Ver a loja</a></div>
@@ -30,8 +30,8 @@ import { firstValueFrom } from 'rxjs';
           @default {
             @let p = product()!;
             <div class="layout">
-              <div class="stage">
-                <app-jersey-art [club]="p.club" [category]="p.category" [slug]="p.slug" [label]="p.name" />
+              <div class="showcase" [class.stage]="!p.image" [class.photo]="p.image">
+                <app-product-image [image]="p.image" [club]="p.club" [category]="p.category" [slug]="p.slug" [label]="p.name" />
               </div>
 
               <div class="details">
@@ -77,7 +77,11 @@ import { firstValueFrom } from 'rxjs';
                 @if (added()) {
                   <p class="alert alert-ok" role="status">Adicionado! <a class="link" routerLink="/carrinho">Ver carrinho</a></p>
                 }
-                <p class="hint">Arte exclusiva da Arquibancada. Produto de demonstração, sem vínculo com o clube.</p>
+                @if (p.sourceUrl) {
+                  <p class="hint">Foto e informações da loja oficial{{ p.club ? ' do ' + p.club.shortName : '' }}. <a class="link" [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer">Ver na loja oficial</a></p>
+                } @else {
+                  <p class="hint">Arte exclusiva da Arquibancada. Produto de demonstração, sem vínculo com o clube.</p>
+                }
               </div>
             </div>
           }
@@ -88,7 +92,7 @@ import { firstValueFrom } from 'rxjs';
   styles: `
     .back { display: inline-block; margin-bottom: var(--space-5); font-size: 14px; }
     .layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-7); align-items: start; }
-    .stage {
+    .showcase {
       position: relative;
       display: grid;
       place-items: center;
@@ -98,12 +102,13 @@ import { firstValueFrom } from 'rxjs';
       border: 1px solid var(--line);
       overflow: hidden;
     }
-    app-jersey-art { position: relative; width: 66%; }
+    app-product-image { position: relative; --art-size: 66%; }
+    .showcase.photo app-product-image { width: 88%; height: 88%; }
     .club { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-weight: 600; color: var(--text-2); }
     .details h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
     .price { margin: var(--space-4) 0 4px; font-size: 32px; font-weight: 800; }
     s { margin-right: 10px; font-size: 17px; font-weight: 400; color: var(--text-3); }
-    .desc { color: var(--text-2); line-height: 1.6; }
+    .desc { color: var(--text-2); line-height: 1.6; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
     .sizes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-5) 0 var(--space-2); padding: 0; border: 0; }
     legend { margin-bottom: var(--space-2); font-size: 13px; font-weight: 600; color: var(--text-2); }
     .size { min-width: 54px; height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--dur-hover) ease, border-color var(--dur-hover) ease, color var(--dur-hover) ease; }

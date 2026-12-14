@@ -3,16 +3,16 @@ import { RouterLink } from '@angular/router';
 import type { Product } from '@core/store/store.models';
 import { BrlPipe } from '@shared/brl.pipe';
 import { ClubCrestComponent } from '@shared/club-crest.component';
-import { JerseyArtComponent } from '@shared/jersey-art.component';
+import { ProductImageComponent } from '@shared/product-image.component';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, BrlPipe, JerseyArtComponent, ClubCrestComponent],
+  imports: [RouterLink, BrlPipe, ProductImageComponent, ClubCrestComponent],
   template: `
     @let p = product();
     <a class="card" [routerLink]="['/loja', p.slug]">
-      <div class="art">
-        <app-jersey-art [club]="p.club" [category]="p.category" [slug]="p.slug" [label]="p.name" />
+      <div class="art" [class.photo]="p.image">
+        <app-product-image [image]="p.image" [club]="p.club" [category]="p.category" [slug]="p.slug" [label]="p.name" />
         @if (soldOut()) {
           <span class="tag out">Esgotado</span>
         } @else if (p.compareAtCents) {
@@ -38,8 +38,9 @@ import { JerseyArtComponent } from '@shared/jersey-art.component';
   `,
   styles: `
     .card { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; overflow: hidden; transition: border-color var(--dur-hover) ease; }
-    .art { position: relative; aspect-ratio: 1; padding: 14%; background: var(--surface-2); }
-    app-jersey-art { transition: transform var(--dur-panel) var(--ease-out); }
+    .art { position: relative; aspect-ratio: 1; padding: 14%; background: var(--surface-2); --art-size: 100%; }
+    .art.photo { padding: 6%; }
+    app-product-image { transition: transform var(--dur-panel) var(--ease-out); }
     .tag { position: absolute; top: 12px; left: 12px; padding: 4px 8px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; }
     .sale { background: var(--accent); color: var(--on-accent); }
     .out { background: var(--surface-3); color: var(--text-2); }
@@ -49,10 +50,10 @@ import { JerseyArtComponent } from '@shared/jersey-art.component';
     .price { margin-top: 4px; font-size: 18px; font-weight: 800; }
     s { margin-right: 6px; font-size: 14px; font-weight: 400; color: var(--text-3); }
     .card { transition: border-color var(--dur-calm) var(--ease-calm); }
-    app-jersey-art { transition: transform var(--dur-calm-img) var(--ease-calm); }
+    app-product-image { transition: transform var(--dur-calm-img) var(--ease-calm); }
     @media (hover: hover) and (pointer: fine) {
       .card:hover { border-color: var(--line-strong); }
-      .card:hover app-jersey-art { transform: scale(1.03); }
+      .card:hover app-product-image { transform: scale(1.03); }
     }
   `,
 })

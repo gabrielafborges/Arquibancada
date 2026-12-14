@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { apiMessage } from '@core/http/api-error';
 import { StoreApiService } from '@core/store/store-api.service';
 import { CATEGORY_LABEL, type Category, type Size } from '@core/store/store.models';
-import { JerseyArtComponent } from '@shared/jersey-art.component';
+import { ProductImageComponent } from '@shared/product-image.component';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { AdminApiService, type ProductInput } from '../services/admin-api.service';
 
@@ -21,7 +21,7 @@ const fromCents = (cents: number | null) => (cents === null ? '' : (cents / 100)
 
 @Component({
   selector: 'app-product-form-page',
-  imports: [ReactiveFormsModule, RouterLink, JerseyArtComponent],
+  imports: [ReactiveFormsModule, RouterLink, ProductImageComponent],
   template: `
     <a class="link" routerLink="/admin/produtos">← Produtos</a>
     <header class="admin-head top"><h1>{{ id() ? 'Editar produto' : 'Novo produto' }}</h1></header>
@@ -91,8 +91,12 @@ const fromCents = (cents: number | null) => (cents === null ? '' : (cents / 100)
         </div>
 
         <aside class="preview glass" aria-label="Prévia da arte">
-          <app-jersey-art [club]="previewClub()" [category]="category()" [slug]="previewSlug()" [label]="form.controls.name.value" />
-          <p class="hint">A arte é gerada com as cores do clube.</p>
+          <app-product-image [image]="official()?.image" [club]="previewClub()" [category]="category()" [slug]="previewSlug()" [label]="form.controls.name.value" />
+          @if (official(); as o) {
+            <p class="hint">Foto da loja oficial do clube. @if (o.sourceUrl) {<a class="link" [href]="o.sourceUrl" target="_blank" rel="noopener noreferrer">Ver na loja oficial</a>}</p>
+          } @else {
+            <p class="hint">A arte é gerada com as cores do clube.</p>
+          }
         </aside>
       </form>
     }
@@ -107,7 +111,7 @@ const fromCents = (cents: number | null) => (cents === null ? '' : (cents / 100)
     .stock label { display: grid; gap: 4px; font-size: 13px; color: var(--text-3); }
     .checks { display: flex; gap: var(--space-5); color: var(--text-2); }
     .preview { position: sticky; top: calc(var(--header-h) + var(--space-4)); padding: var(--space-5); border-radius: var(--radius-lg); text-align: center; }
-    .preview app-jersey-art { width: 100%; aspect-ratio: 1; }
+    .preview app-product-image { width: 100%; aspect-ratio: 1; --art-size: 100%; }
     @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .preview { position: static; max-width: 300px; } }
   `,
 })
@@ -137,6 +141,7 @@ export class ProductFormPage implements OnInit {
   protected readonly previewSlug = computed(() => (this.formValue().name ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
   protected readonly sizeKeys = computed<Size[]>(() => (this.category() === 'acessorio' ? ['U'] : CLOTHES));
   protected readonly stock = signal<Partial<Record<Size, number>>>({});
+  protected readonly official = signal<{ image: string | null; sourceUrl: string | null } | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly loadError = signal('');
@@ -163,6 +168,7 @@ export class ProductFormPage implements OnInit {
         featured: p.featured,
       });
       this.stock.set(Object.fromEntries(p.sizes.map((s) => [s.size, s.stock])));
+      if (p.origin === 'official') this.official.set({ image: p.image, sourceUrl: p.sourceUrl });
     } catch (e) {
       this.loadError.set(apiMessage(e));
     }

@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin.ts",
-    "import:tabelas": "tsx --env-file-if-exists=.env src/scripts/import-standings.ts"
+    "import:tabelas": "tsx --env-file-if-exists=.env src/scripts/import-standings.ts",
+    "import:produtos": "tsx --env-file-if-exists=.env src/scripts/import-products.ts"
   },
   "engines": {
     "node": ">=22"

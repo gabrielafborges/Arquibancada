@@ -7,7 +7,7 @@ import { PIX_HANDOFF_KEY } from '@core/store/pix-handoff';
 import { StoreApiService } from '@core/store/store-api.service';
 import type { Order } from '@core/store/store.models';
 import { BrlPipe } from '@shared/brl.pipe';
-import { JerseyArtComponent } from '@shared/jersey-art.component';
+import { ProductImageComponent } from '@shared/product-image.component';
 import { StatusBadgeComponent } from '@shared/status-badge.component';
 import { firstValueFrom } from 'rxjs';
 
@@ -16,7 +16,7 @@ const STEP_LABEL = { paid: 'Pago', preparing: 'Separando', shipped: 'Enviado', d
 
 @Component({
   selector: 'app-order-detail-page',
-  imports: [RouterLink, DatePipe, BrlPipe, JerseyArtComponent, StatusBadgeComponent],
+  imports: [RouterLink, DatePipe, BrlPipe, ProductImageComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <div class="container">
@@ -83,7 +83,7 @@ const STEP_LABEL = { paid: 'Pago', preparing: 'Separando', shipped: 'Enviado', d
               <ul class="items glass">
                 @for (i of o.items; track $index) {
                   <li>
-                    <div class="thumb"><app-jersey-art [club]="i.club" [category]="i.category" [slug]="i.slug" /></div>
+                    <div class="thumb"><app-product-image [image]="i.image" [club]="i.club" [category]="i.category" [slug]="i.slug" [label]="i.name" /></div>
                     <span>{{ i.quantity }}× {{ i.name }} <small class="hint">({{ i.size }})</small></span>
                     <strong>{{ i.unitPriceCents * i.quantity | brl }}</strong>
                   </li>

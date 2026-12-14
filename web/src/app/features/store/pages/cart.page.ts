@@ -5,13 +5,13 @@ import { CartService } from '@core/store/cart.service';
 import { StoreApiService } from '@core/store/store-api.service';
 import type { Quote, QuoteLine } from '@core/store/store.models';
 import { BrlPipe } from '@shared/brl.pipe';
-import { JerseyArtComponent } from '@shared/jersey-art.component';
+import { ProductImageComponent } from '@shared/product-image.component';
 import { firstValueFrom } from 'rxjs';
 import { OrderSummaryComponent } from '../components/order-summary.component';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, BrlPipe, JerseyArtComponent, OrderSummaryComponent],
+  imports: [RouterLink, BrlPipe, ProductImageComponent, OrderSummaryComponent],
   template: `
     <section class="page">
       <div class="container">
@@ -35,7 +35,7 @@ import { OrderSummaryComponent } from '../components/order-summary.component';
               }
               @for (line of lines(); track line.productId + line.size) {
                 <article class="line glass" [class.dim]="line.unavailable">
-                  <div class="thumb"><app-jersey-art [club]="line.club" [category]="line.category" [slug]="line.slug" /></div>
+                  <div class="thumb"><app-product-image [image]="line.image" [club]="line.club" [category]="line.category" [slug]="line.slug" [label]="line.name ?? ''" /></div>
                   <div class="meta">
                     @if (line.unavailable) {
                       <strong>Produto indisponível</strong>

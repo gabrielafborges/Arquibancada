@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { currentUser, requireAuth } from '../auth/middleware.js';
 import type { CatalogService } from './catalog.service.js';
 import type { OrderService } from './orders.service.js';
+import type { ProductImageService } from './official/import.js';
 import { rateLimit } from 'express-rate-limit';
 
-export function storeRoutes(catalog: CatalogService, orders: OrderService, limitsEnabled: boolean): Router {
+export function storeRoutes(catalog: CatalogService, orders: OrderService, images: ProductImageService, limitsEnabled: boolean): Router {
   const r = Router();
   const checkoutLimit = rateLimit({
     windowMs: 10 * 60_000,
@@ -22,6 +23,13 @@ export function storeRoutes(catalog: CatalogService, orders: OrderService, limit
 
   r.get('/products', async (req, res) => {
     res.json(await catalog.list(req.query));
+  });
+
+  // Foto do produto oficial, reduzida e servida daqui (a loja do clube não recebe o visitante).
+  r.get('/products/:slug/image', async (req, res) => {
+    const image = await images.image(req.params.slug);
+    res.set({ 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+    res.send(image);
   });
 
   r.get('/products/:slug', async (req, res) => {
