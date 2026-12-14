@@ -1,0 +1,144 @@
+/*
+ * Arquibancada · sistema visual
+ * Fundo branco, tinta quase preta, superfícies cinza bem claras sem borda.
+ * UMA cor de destaque (amarelo) só como preenchimento: botão, pílula, estrela. Linhas e foco usam a tinta.
+ * Blocos de destaque (placar, cabeçalho do clube, rodapé) usam .stage: o mesmo sistema no escuro,
+ * com o brilho da cor do clube atrás do escudo.
+ */
+:root {
+  color-scheme: light;
+
+  /* Fundo e superfícies (sólidas, sem vidro) */
+  --bg: #ffffff;
+  --bg-deep: #f4f5f7;
+  --surface: #f4f5f7;
+  --surface-2: #eceef2;
+  --surface-3: #e1e4ea;
+
+  /* Texto: tinta quase preta; secundário com contraste ≥ 4.5:1 sobre branco e sobre --surface */
+  --text: #0b0f19;
+  --text-2: #3d4555;
+  --text-3: #5d6677;
+  --text-4: #8a93a3;
+
+  /* Linhas finas */
+  --line: rgba(11, 15, 25, 0.08);
+  --line-strong: rgba(11, 15, 25, 0.16);
+
+  /* Destaque único: amarelo, como preenchimento. Texto sobre ele usa --on-accent.
+     Texto "dourado" sobre branco precisa ser escuro (--accent-text). */
+  --accent: #f6c90e;
+  --accent-hover: #ffd83d;
+  --accent-soft: rgba(246, 201, 14, 0.16);
+  --accent-text: #8a6100;
+  --on-accent: #111827;
+  /* Estrela do clube do coração e marcadores (aba ativa, foco): legíveis sobre branco */
+  --star: #e0a400;
+  --indicator: var(--text);
+  --focus: #0b0f19;
+
+  /* Cores fixas do bloco escuro (.stage) */
+  --stage-bg: #0a0f1c;
+
+  /* Zonas da tabela */
+  --zone-libertadores: #3b82f6;
+  --zone-pre-libertadores: #7dd3fc;
+  --zone-sulamericana: #f97316;
+  --zone-rebaixamento: #ef4444;
+
+  /* Resultados */
+  --win: #16a34a;
+  --draw: #64748b;
+  --loss: #dc2626;
+  --danger-text: #b91c1c;
+  --ok-text: #15803d;
+
+  /* Nomes antigos, mantidos para as telas que ainda os usam */
+  --bg-raised: var(--surface);
+  --blue: var(--surface-3);
+  --blue-strong: var(--accent);
+  --blue-bright: var(--accent);
+  --blue-soft: var(--accent-text);
+  --glow: transparent;
+  --glow-soft: var(--accent-soft);
+  --glass: var(--surface);
+  --glass-strong: var(--surface-2);
+  --blur: none;
+
+  /* Tipografia: uma família (Archivo, com eixo de largura) */
+  --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+  /* Título de impacto: Archivo no máximo de largura e peso, em caixa alta */
+  --display-stretch: 125%;
+  --display-weight: 900;
+  --font-body: 'Archivo', system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --container: 1280px;
+  /* Barra (72) + faixa de escudos (36, só em telas largas) + linhas */
+  --header-h: 110px;
+
+  /* Movimento (Emil Kowalski): saída mais rápida que a entrada, nada acima de 300 ms */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-panel: 200ms;
+  /* Hover de cards: mais lento e suave que o de botões, para não "piscar" */
+  --dur-calm: 360ms;
+  --dur-calm-img: 600ms;
+  --ease-calm: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --header-h: 73px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-h: 65px;
+  }
+}
+
+/* Bloco escuro: redefine os tokens só aqui dentro, então qualquer componente filho fica no tema escuro. */
+.stage {
+  color-scheme: dark;
+  --bg: var(--stage-bg);
+  --bg-deep: #070b15;
+  --surface: #111a2c;
+  --surface-2: #172238;
+  --surface-3: #1e2b45;
+  --text: #eef2f8;
+  --text-2: #b4bfd3;
+  --text-3: #8b97ad;
+  --text-4: #5f6b82;
+  --line: rgba(222, 230, 245, 0.1);
+  --line-strong: rgba(222, 230, 245, 0.2);
+  --accent-soft: rgba(246, 201, 14, 0.12);
+  --accent-text: #ffe27a;
+  --star: var(--accent);
+  --indicator: var(--accent);
+  --focus: var(--accent);
+  --win: #22c55e;
+  --draw: #94a3b8;
+  --loss: #ef4444;
+  --danger-text: #fca5a5;
+  --ok-text: #bbf7d0;
+  background: var(--bg);
+  color: var(--text);
+}

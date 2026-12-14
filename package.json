@@ -1,0 +1,20 @@
+{
+  "name": "arquibancada",
+  "private": true,
+  "description": "Portal do Brasileirão com loja, login e painel administrativo.",
+  "scripts": {
+    "setup": "npm install && npm --prefix api install && npm --prefix web install",
+    "db:reset": "node scripts/db.mjs --reset",
+    "dev": "concurrently -n api,web -c blue,cyan \"npm --prefix api run dev\" \"npm --prefix web start\"",
+    "test": "npm --prefix api test",
+    "build": "npm --prefix api run build && npm --prefix web run build",
+    "db": "node scripts/db.mjs",
+    "db:push": "supabase db push",
+    "db:migrate": "node scripts/migrate.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "supabase": "^3.6.0"
+  }
+}
