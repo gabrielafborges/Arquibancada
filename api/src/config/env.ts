@@ -9,7 +9,7 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3335),
   /** Endereço do site (Angular). Só requisições vindas dele podem alterar dados. */
-  APP_URL: z.url().default('http://localhost:4200'),
+  APP_URL: z.url().default('http://localhost:4203'),
   DATABASE_URL: z.string().default('postgresql://postgres:postgres@127.0.0.1:54322/postgres'),
   /** Segredo para assinar códigos e webhooks. Em produção precisa ter pelo menos 32 caracteres. */
   APP_SECRET: z.string().min(16).default('dev-secret-troque-em-producao-0123456789'),
@@ -48,7 +48,8 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const env = schema.parse(source);
+  // Variável vazia no .env conta como não definida (vale o padrão).
+  const env = schema.parse(Object.fromEntries(Object.entries(source).filter(([, v]) => v !== '')));
   if (env.NODE_ENV === 'production') {
     if (env.APP_SECRET.length < 32 || env.APP_SECRET.startsWith('dev-')) {
       throw new Error('APP_SECRET de produção precisa ser aleatório e ter 32+ caracteres.');

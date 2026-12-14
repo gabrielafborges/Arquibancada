@@ -124,8 +124,8 @@ const STEP_LABEL = { paid: 'Pago', preparing: 'Separando', shipped: 'Enviado', d
     .mono { font-family: ui-monospace, monospace; font-size: 12px; }
     .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
     .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin: var(--space-5) 0; padding: 0; list-style: none; }
-    .steps li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--glass); color: var(--text-3); font-size: 14px; }
-    .steps li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--glass-strong); font-size: 12px; font-weight: 700; }
+    .steps li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-3); font-size: 14px; }
+    .steps li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); font-size: 12px; font-weight: 700; }
     .steps li.done { color: var(--text); background: rgba(61, 220, 132, 0.12); }
     .steps li.done span { background: var(--win); color: #fff; }
     .cols { display: grid; grid-template-columns: 1fr 340px; gap: var(--space-5); margin-top: var(--space-5); align-items: start; }

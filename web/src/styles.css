@@ -132,17 +132,6 @@ button {
   transform: scale(0.97);
 }
 
-.btn-light {
-  background: var(--text);
-  color: var(--bg);
-}
-
-.btn-ghost {
-  border-color: var(--line-strong);
-  background: transparent;
-  color: var(--text);
-}
-
 /* Chips: filtros. Só o ativo fica cheio. */
 .chip {
   min-height: 36px;
@@ -198,7 +187,6 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-ghost:hover,
   .btn-quiet:hover {
     border-color: var(--text-3);
     background: var(--surface-2);

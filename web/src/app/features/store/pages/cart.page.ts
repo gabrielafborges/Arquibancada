@@ -91,7 +91,7 @@ import { OrderSummaryComponent } from '../components/order-summary.component';
     .qty button { width: 34px; height: 36px; border: 0; background: none; color: var(--text); font-size: 18px; cursor: pointer; }
     .qty button:disabled { opacity: 0.3; }
     .qty span { min-width: 20px; text-align: center; font-weight: 700; }
-    .remove { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--glass); color: var(--text-3); cursor: pointer; }
+    .remove { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text-3); cursor: pointer; }
     .remove:hover { color: var(--loss); }
     .side { display: grid; gap: var(--space-4); position: sticky; top: calc(var(--header-h) + var(--space-4)); }
     .coupon { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius); }

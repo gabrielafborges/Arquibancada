@@ -32,7 +32,7 @@ import { AuthService } from '@core/auth/auth.service';
     .side { position: sticky; top: calc(var(--header-h) + var(--space-5)); align-self: start; padding: var(--space-4); border-radius: var(--radius); }
     nav { display: grid; gap: 2px; margin: var(--space-2) 0 var(--space-4); }
     nav a { padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text-2); text-decoration: none; font-size: 14px; }
-    nav a:hover { background: var(--glass); color: var(--text); }
+    nav a:hover { background: var(--surface); color: var(--text); }
     nav a.on { background: var(--accent); color: var(--on-accent); }
     .who { margin: 0; line-height: 1.5; }
     .content { min-width: 0; }

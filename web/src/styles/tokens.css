@@ -10,7 +10,6 @@
 
   /* Fundo e superfícies (sólidas, sem vidro) */
   --bg: #ffffff;
-  --bg-deep: #f4f5f7;
   --surface: #f4f5f7;
   --surface-2: #eceef2;
   --surface-3: #e1e4ea;
@@ -53,18 +52,6 @@
   --danger-text: #b91c1c;
   --ok-text: #15803d;
 
-  /* Nomes antigos, mantidos para as telas que ainda os usam */
-  --bg-raised: var(--surface);
-  --blue: var(--surface-3);
-  --blue-strong: var(--accent);
-  --blue-bright: var(--accent);
-  --blue-soft: var(--accent-text);
-  --glow: transparent;
-  --glow-soft: var(--accent-soft);
-  --glass: var(--surface);
-  --glass-strong: var(--surface-2);
-  --blur: none;
-
   /* Tipografia: uma família (Archivo, com eixo de largura) */
   --font-display: 'Archivo', 'Arial Narrow', sans-serif;
   /* Título de impacto: Archivo no máximo de largura e peso, em caixa alta */
@@ -85,7 +72,6 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  --space-9: 96px;
 
   --container: 1280px;
   /* Barra (72) + faixa de escudos (36, só em telas largas) + linhas */
@@ -93,7 +79,6 @@
 
   /* Movimento (Emil Kowalski): saída mais rápida que a entrada, nada acima de 300 ms */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-press: 120ms;
   --dur-hover: 150ms;
   --dur-panel: 200ms;
@@ -119,7 +104,6 @@
 .stage {
   color-scheme: dark;
   --bg: var(--stage-bg);
-  --bg-deep: #070b15;
   --surface: #111a2c;
   --surface-2: #172238;
   --surface-3: #1e2b45;

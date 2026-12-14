@@ -16,10 +16,6 @@ export class StoreApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/store`;
 
-  config() {
-    return this.http.get<{ cardEnabled: boolean; pixEnabled: boolean }>(`${this.base}/config`);
-  }
-
   clubs() {
     return this.http.get<Club[]>(`${this.base}/clubs`);
   }

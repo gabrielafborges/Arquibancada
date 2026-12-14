@@ -15,10 +15,6 @@ export function storeRoutes(catalog: CatalogService, orders: OrderService, limit
     message: { error: 'Muitas tentativas de compra. Aguarde alguns minutos.' },
   });
 
-  r.get('/config', (_req, res) => {
-    res.json({ cardEnabled: orders.cardEnabled, pixEnabled: true });
-  });
-
   r.get('/clubs', async (_req, res) => {
     res.set('Cache-Control', 'public, max-age=300');
     res.json(await catalog.clubs());
