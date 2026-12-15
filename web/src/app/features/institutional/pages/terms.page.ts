@@ -21,8 +21,8 @@ import { DOC_STYLES } from './doc.styles';
         <h2>2. Loja de demonstração</h2>
         <p>
           A loja existe para demonstrar um fluxo de compra completo. <strong>Nenhum pagamento é cobrado</strong>: o Pix é simulado e o cartão
-          funciona apenas em modo de teste. Nenhum produto é enviado. Fotos, nomes e preços vêm das lojas oficiais dos clubes, apenas para
-          ilustrar; para comprar de verdade, use o link "Ver na loja oficial" na página de cada produto.
+          funciona apenas em modo de teste. Nenhum produto é enviado. Fotos, nomes e preços vêm das lojas oficiais dos clubes ou de lojas
+          autorizadas, apenas para ilustrar; para comprar de verdade, use o link para a loja na página de cada produto.
         </p>
 
         <h2>3. Sua conta</h2>

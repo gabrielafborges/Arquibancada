@@ -41,6 +41,16 @@ export const coritibaStore: StoreSource = {
   slug: 'coritiba',
   store: STORE,
   hosts: ['coxastore.com.br', 'cdn.fanmarket.app.br'],
+  // A listagem traz uma foto só; a página do produto na API traz a galeria inteira.
+  async gallery(product, get) {
+    const m = product.url.match(/\/loja\/([\w-]+)\/produto\/([\w-]+)/);
+    if (!m) return [];
+    const body = JSON.parse(await get(`${API}/stores/${m[1]}/products/${m[2]}`)) as Envelope<{ images?: { order?: number; url?: string }[] }>;
+    return (body.data?.images ?? [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .flatMap((i) => (i.url ? [i.url] : []));
+  },
   async load(get) {
     const stores = (JSON.parse(await get(`${API}/owners/${OWNER}/segments/${SEGMENT}/stores`)) as Envelope<Store[]>).data ?? [];
     const chosen = STORE_ORDER.map((re) => stores.find((s) => s.isVisible !== false && re.test(s.name.trim()))).filter(

@@ -55,6 +55,7 @@ function toRaw(p: VtexProduct): RawProduct | null {
     price: offer(sku).Price ?? 0,
     listPrice: offer(sku).ListPrice,
     image: bigImage(image),
+    images: (sku.images ?? []).map((i) => bigImage(i.imageUrl ?? '')),
     url: p.link,
     sizes: skus.map((s) => ({ size: s.Tamanho?.[0] ?? '', available: inStock(s) })),
     category: p.categories?.[0]?.replace(/\//g, ' ').trim(),

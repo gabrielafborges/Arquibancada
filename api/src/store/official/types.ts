@@ -22,6 +22,8 @@ export interface RawProduct {
   priceInCents?: boolean;
   /** URL absoluta da foto principal (fundo claro, de preferência a de frente). */
   image: string;
+  /** Outras fotos do produto, na ordem da loja. A vitrine usa a primeira que mostra só a peça. */
+  images?: string[];
   /** URL absoluta da página do produto na loja oficial. */
   url: string;
   /** Tamanhos como a loja escreve ("P", "GG", "XGG", "2XL", "Único"...) e se há estoque. */
@@ -42,4 +44,9 @@ export interface StoreSource {
   hosts: string[];
   /** Lê os produtos atuais da loja (camisas de jogo primeiro). Pode devolver mais do que o necessário. */
   load(get: HttpGet): Promise<RawProduct[]>;
+  /**
+   * Busca mais fotos de um produto (ex.: na página dele), quando a listagem só traz fotos com modelo.
+   * Opcional: só é chamado se nenhuma foto da listagem servir.
+   */
+  gallery?(product: { ref: string; url: string }, get: HttpGet): Promise<string[]>;
 }

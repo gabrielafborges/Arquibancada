@@ -1,4 +1,5 @@
 import type { RawProduct, StoreSource } from '../types.js';
+import { nuvemshopGallery } from '../nuvemshop-gallery.js';
 
 /**
  * Mirassol: a página "Lojas Oficiais" do site do clube (mirassolfc.com.br/pages/lojas-oficiais) aponta
@@ -82,6 +83,7 @@ export const mirassolStore: StoreSource = {
   slug: 'mirassol',
   store: STORE,
   hosts: ['fanaticosmirassol.com.br', 'acdn-us.mitiendanube.com/stores/007/207/895'],
+  gallery: (product, get) => nuvemshopGallery(product.url, get),
   async load(get) {
     const items: RawProduct[] = [];
     for (const page of PAGES) {

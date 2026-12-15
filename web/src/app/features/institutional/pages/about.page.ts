@@ -27,7 +27,7 @@ import { DOC_STYLES } from './doc.styles';
         <h2>De onde vêm os dados</h2>
         <p>
           Notícias, vídeos, placares e estatísticas de partidas vêm da ESPN; os elencos e as fotos dos jogadores, dos sites oficiais dos
-          clubes; fotos, nomes e preços dos produtos da loja, das lojas oficiais de cada clube (ou do fornecedor do uniforme), com link para o produto original; as tabelas de 2000 a 2005 e as zonas de classificação, da Wikipédia. Cada conteúdo traz o crédito da fonte. A Arquibancada não tem vínculo com a CBF, com a ESPN nem com os clubes; nomes,
+          clubes; fotos, nomes e preços dos produtos da loja, das lojas oficiais de cada clube (ou do fornecedor do uniforme, ou da FutFanatics, loja autorizada), com link para o produto original; as tabelas de 2000 a 2005 e as zonas de classificação, da Wikipédia. Cada conteúdo traz o crédito da fonte. A Arquibancada não tem vínculo com a CBF, com a ESPN nem com os clubes; nomes,
           escudos e fotos de produtos pertencem aos seus donos.
         </p>
 

@@ -1,4 +1,5 @@
 import type { RawProduct, StoreSource } from '../types.js';
+import { nuvemshopGallery } from '../nuvemshop-gallery.js';
 
 /**
  * Fortaleza: o site oficial (fortalezaec.net) aponta para a Leão 1918 (leao1918.com.br), loja oficial
@@ -41,6 +42,7 @@ export const fortalezaStore: StoreSource = {
   slug: 'fortaleza',
   store: STORE,
   hosts: ['leao1918.com.br', 'acdn-us.mitiendanube.com/stores/007/808/594'],
+  gallery: (product, get) => nuvemshopGallery(product.url, get),
   async load(get) {
     const seen = new Set<string>();
     const out: (RawProduct & { order: number })[] = [];

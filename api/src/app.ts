@@ -86,7 +86,7 @@ export function createApp({ sql, env, card, espnFetch, squads = new SquadService
   app.use('/api/auth', authRoutes(new AuthService(sql, env), cookies, limits));
 
   app.use('/api/football', footballRoutes(new FootballService(sql), new HomeFeedService(sql, espnFetch), new MatchCenterService(sql, espnFetch), squads));
-  app.use('/api/store', storeRoutes(new CatalogService(sql), orders, new ProductImageService(sql, officialStores, new ImageResizer(productImageBytes, 640, 600)), env.NODE_ENV !== 'test'));
+  app.use('/api/store', storeRoutes(new CatalogService(sql), orders, new ProductImageService(sql, officialStores, new ImageResizer(productImageBytes, 640, 600, undefined, 'square')), env.NODE_ENV !== 'test'));
   if (env.PIX_SANDBOX) app.use('/api/sandbox-bank', sandboxBankRoutes(pix));
 
   // Todas as rotas de admin passam por requireAdmin, inclusive as que ainda não existem.

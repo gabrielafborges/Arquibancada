@@ -38,8 +38,10 @@ import { ProductImageComponent } from '@shared/product-image.component';
   `,
   styles: `
     .card { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; overflow: hidden; transition: border-color var(--dur-hover) ease; }
-    .art { position: relative; aspect-ratio: 1; padding: 14%; background: var(--surface-2); --art-size: 100%; }
-    .art.photo { padding: 6%; }
+    .art { position: relative; aspect-ratio: 1; background: var(--surface-2); overflow: hidden; --art-size: 100%; }
+    .art app-product-image { position: absolute; inset: 0; padding: 14%; }
+    .art.photo app-product-image { padding: 0; }
+    .tag { z-index: 1; }
     app-product-image { transition: transform var(--dur-panel) var(--ease-out); }
     .tag { position: absolute; top: 12px; left: 12px; padding: 4px 8px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; }
     .sale { background: var(--accent); color: var(--on-accent); }

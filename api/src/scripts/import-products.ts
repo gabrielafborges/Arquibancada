@@ -1,10 +1,10 @@
 /**
- * Traz os produtos das lojas oficiais dos clubes para o banco.
+ * Traz os produtos das lojas dos clubes (oficiais ou autorizadas) para o banco.
  *   npm run import:produtos                 todos os clubes
  *   npm run import:produtos -- cruzeiro     só um clube
  */
 import { createDb } from '../db.js';
-import { httpGet } from '../football/squads/http.js';
+import { httpGet, httpGetBytes } from '../football/squads/http.js';
 import { storeSources } from '../store/official/clubs/index.js';
 import { importOfficialProducts } from '../store/official/import.js';
 
@@ -16,10 +16,10 @@ if (!sources.length) {
   process.exit(1);
 }
 
-const report = await importOfficialProducts(sql, sources, httpGet);
+const report = await importOfficialProducts(sql, sources, httpGet, httpGetBytes);
 // Produtos de demonstração sem clube (moletom, boné, bola...) saem quando a loja tem produtos oficiais.
 if (report.some((r) => r.imported)) await sql`update products set active = false, updated_at = now() where origin = 'seed' and club_id is null and active`;
 for (const r of report) console.log(r.error ? `✗ ${r.club}: ${r.error}` : `✓ ${r.club}: ${r.imported} produtos`);
 const total = report.reduce((n, r) => n + r.imported, 0);
-console.log(`\n${total} produtos de ${report.filter((r) => r.imported).length} lojas oficiais.`);
+console.log(`\n${total} produtos de ${report.filter((r) => r.imported).length} clubes.`);
 await sql.end();

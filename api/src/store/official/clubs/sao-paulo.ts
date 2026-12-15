@@ -76,6 +76,7 @@ export const saoPauloStore: StoreSource = {
         price: offer(main)?.Price ?? 0,
         listPrice: offer(main)?.ListPrice,
         image: bigImage(main.images?.[0]?.imageUrl),
+        images: (main.images ?? []).map((i) => bigImage(i.imageUrl)),
         url: p.link,
         sizes: items.map((i) => ({ size: i.Tamanho?.[0] ?? i.name ?? '', available: (offer(i)?.AvailableQuantity ?? 0) > 0 })),
         category: p.categories?.[0],

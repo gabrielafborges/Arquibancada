@@ -1,13 +1,18 @@
 import type { Sql, Tx } from '../../db.js';
 import { HttpError, notFound } from '../../shared/http-error.js';
 import type { ImageResizer } from '../../shared/image-resizer.js';
-import { allowedUrl, sanitizeProducts, type OfficialProduct } from './sanitize.js';
+import { checkPhoto } from './photo-check.js';
+import { allowedUrl, MAX_PER_CLUB, MAX_PHOTOS, sanitizeProducts, type OfficialProduct } from './sanitize.js';
 import type { HttpGet, StoreSource } from './types.js';
 
 /** Estoque de demonstração para cada tamanho que a loja oficial tem disponível. */
 export const IMPORT_STOCK = 20;
 /** Menos que isso não é catálogo: a loja provavelmente mudou e o leitor pegou só um pedaço. */
 const MIN_PRODUCTS = 3;
+/** Produtos lidos por loja antes de escolher os que têm foto só da peça. */
+const CANDIDATES = 60;
+/** Imagens da galeria que não são do produto (tabela de medidas...), pelo nome do arquivo. */
+const NOT_PRODUCT = /tabela|medida|size-?chart|guia-de/i;
 
 export interface ImportReport {
   club: string;
@@ -20,19 +25,38 @@ export interface ImportReport {
  * Um clube que falha mantém o que já tinha; um clube que deu certo tira da vitrine o que saiu da loja
  * e as camisas de demonstração dele. O estoque que já existe é mantido; tamanho esgotado na loja zera aqui.
  */
-export async function importOfficialProducts(sql: Sql, sources: Iterable<StoreSource>, get: HttpGet): Promise<ImportReport[]> {
+export async function importOfficialProducts(
+  sql: Sql,
+  sources: Iterable<StoreSource>,
+  get: HttpGet,
+  getBytes: (url: string) => Promise<Buffer>,
+): Promise<ImportReport[]> {
   const list = [...sources];
-  const loaded: { source: StoreSource; products?: OfficialProduct[]; error?: string }[] = [];
+  const loaded: { source: StoreSource; products?: OfficialProduct[]; candidates?: number; error?: string }[] = [];
   for (let i = 0; i < list.length; i += 4) {
     const batch = list.slice(i, i + 4);
-    const results = await Promise.allSettled(batch.map(async (s) => sanitizeProducts(await s.load(get), s)));
+    const results = await Promise.allSettled(
+      batch.map(async (s) => {
+        const candidates = sanitizeProducts(await s.load(get), s, CANDIDATES);
+        return { candidates: candidates.length, products: await withProductPhotos(s, candidates, get, getBytes) };
+      }),
+    );
     results.forEach((r, j) =>
-      loaded.push(r.status === 'fulfilled' ? { source: batch[j], products: r.value } : { source: batch[j], error: r.reason instanceof Error ? r.reason.message : String(r.reason) }),
+      loaded.push(r.status === 'fulfilled' ? { source: batch[j], ...r.value } : { source: batch[j], error: r.reason instanceof Error ? r.reason.message : String(r.reason) }),
     );
   }
 
   const report: ImportReport[] = [];
-  for (const { source, products, error } of loaded) {
+  for (const { source, products, candidates, error } of loaded) {
+    // A loja respondeu com o catálogo, mas sem foto só da peça: sai da vitrine e o clube volta às camisas desenhadas.
+    if (products && products.length < MIN_PRODUCTS && (candidates ?? 0) >= MIN_PRODUCTS) {
+      await sql.begin(async (tx) => {
+        await tx`update products set active = false, updated_at = now() where origin = 'official' and active and club_id = (select id from clubs where slug = ${source.slug})`;
+        await tx`update products set active = true, updated_at = now() where origin = 'seed' and not active and club_id = (select id from clubs where slug = ${source.slug})`;
+      });
+      report.push({ club: source.slug, imported: 0, error: 'nenhuma foto só da peça; ficam as camisas desenhadas' });
+      continue;
+    }
     if (!products || products.length < MIN_PRODUCTS) {
       report.push({ club: source.slug, imported: 0, error: error ?? `só ${products?.length ?? 0} produtos` });
       continue;
@@ -71,6 +95,61 @@ export async function importOfficialProducts(sql: Sql, sources: Iterable<StoreSo
     report.push({ club: source.slug, imported: products.length });
   }
   return report;
+}
+
+/**
+ * Fica com os primeiros MAX_PER_CLUB produtos (na ordem da loja) que têm uma foto só da peça, sem modelo
+ * nem cenário, e passa a usar essa foto. Assim todos os cartões da vitrine mostram a mesma coisa.
+ */
+async function withProductPhotos(
+  source: StoreSource,
+  products: OfficialProduct[],
+  get: HttpGet,
+  getBytes: (url: string) => Promise<Buffer>,
+): Promise<OfficialProduct[]> {
+  const out: OfficialProduct[] = [];
+  for (let i = 0; i < products.length && out.length < MAX_PER_CLUB; i += 4) {
+    const chunk = products.slice(i, i + 4);
+    const photos = await Promise.all(chunk.map((p) => productOnlyPhoto(source, p, get, getBytes)));
+    chunk.forEach((p, j) => {
+      const photo = photos[j];
+      if (photo && out.length < MAX_PER_CLUB) out.push({ ...p, image: photo });
+    });
+  }
+  return out;
+}
+
+async function productOnlyPhoto(
+  source: StoreSource,
+  p: OfficialProduct,
+  get: HttpGet,
+  getBytes: (url: string) => Promise<Buffer>,
+): Promise<string | null> {
+  const tried = new Set<string>();
+  const first = async (urls: string[]) => {
+    for (const url of urls) {
+      if (tried.has(url) || NOT_PRODUCT.test(url)) continue;
+      tried.add(url);
+      try {
+        if ((await checkPhoto(await getBytes(url))).productOnly) return url;
+      } catch {
+        // foto que não baixa ou não abre: tenta a próxima
+      }
+    }
+    return null;
+  };
+  const found = await first(p.images);
+  if (found || !source.gallery) return found;
+  let more: string[] = [];
+  try {
+    more = (await source.gallery({ ref: p.sourceRef, url: p.url }, get))
+      .map((u) => allowedUrl(u, source.hosts))
+      .filter((u): u is string => !!u)
+      .slice(0, MAX_PHOTOS);
+  } catch {
+    return null;
+  }
+  return first(more);
 }
 
 /** Slug livre: se outro produto já usa, acrescenta -2, -3... */

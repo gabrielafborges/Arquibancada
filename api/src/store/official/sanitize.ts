@@ -13,12 +13,19 @@ export interface OfficialProduct {
   priceCents: number;
   compareAtCents: number | null;
   image: string;
+  /** Fotos candidatas (a principal primeiro), todas de domínios da loja. */
+  images: string[];
+  /** Id do produto como a loja escreve (para buscar mais fotos). */
+  sourceRef: string;
   url: string;
   sizes: { size: Size; available: boolean }[];
 }
 
+/** Fotos candidatas por produto, no máximo. */
+export const MAX_PHOTOS = 8;
+
 /** Produtos por clube, no máximo. */
-export const MAX_PER_CLUB = 10;
+export const MAX_PER_CLUB = 24;
 const ORDER: Category[] = ['camisa', 'treino', 'casual', 'acessorio'];
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -115,16 +122,17 @@ const KIDS = /\b(infantil|juvenil|bebe|baby|kids|crianca|menino|menina|body)\b/;
 /**
  * Limpa o que veio da loja: texto sem HTML, preço válido, foto e página só dos domínios da loja,
  * tamanhos normalizados. Descarta infantil e o que não tem foto, preço ou tamanho.
- * Camisas de jogo primeiro; no máximo MAX_PER_CLUB por clube.
+ * Camisas de jogo primeiro; no máximo `max` por clube.
  */
-export function sanitizeProducts(raw: RawProduct[], source: StoreSource): OfficialProduct[] {
+export function sanitizeProducts(raw: RawProduct[], source: StoreSource, max = MAX_PER_CLUB): OfficialProduct[] {
   const seen = new Set<string>();
   const slugs = new Set<string>();
   const out: OfficialProduct[] = [];
   for (const r of raw ?? []) {
     const name = titleCase(plain(r?.name, 90));
     if (name.length < 3 || KIDS.test(fold(name))) continue;
-    const ref = `${source.slug}:${plain(r.ref, 60).replace(/\s+/g, '-')}`;
+    const sourceRef = plain(r.ref, 60).replace(/\s+/g, '-');
+    const ref = `${source.slug}:${sourceRef}`;
     if (ref.endsWith(':') || seen.has(ref)) continue;
     const priceCents = toCents(r.price, r.priceInCents);
     const image = allowedUrl(r.image, source.hosts);
@@ -145,12 +153,15 @@ export function sanitizeProducts(raw: RawProduct[], source: StoreSource): Offici
     for (let i = 2; slugs.has(slug); i++) slug = `${slug.replace(/-\d+$/, '')}-${i}`;
     seen.add(ref);
     slugs.add(slug);
+    const images = [...new Set([image, ...(Array.isArray(r.images) ? r.images : []).map((u) => allowedUrl(u, source.hosts))])]
+      .filter((u): u is string => !!u)
+      .slice(0, MAX_PHOTOS);
     out.push({
-      ref, slug, name, category, priceCents, compareAtCents, image, url,
+      ref, sourceRef, slug, name, category, priceCents, compareAtCents, image, images, url,
       description: plain(r.description, 2000),
       sizes: (['P', 'M', 'G', 'GG', 'XG', 'U'] as Size[]).filter((s) => sizes.has(s)).map((size) => ({ size, available: sizes.get(size)! })),
     });
   }
   // Camisas de jogo primeiro, mantendo a ordem da loja dentro de cada categoria.
-  return out.sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category)).slice(0, MAX_PER_CLUB);
+  return out.sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category)).slice(0, max);
 }

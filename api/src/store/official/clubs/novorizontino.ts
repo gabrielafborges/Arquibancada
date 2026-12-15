@@ -1,4 +1,5 @@
 import type { RawProduct, StoreSource } from '../types.js';
+import { nuvemshopGallery } from '../nuvemshop-gallery.js';
 
 /**
  * Novorizontino: o menu do site do clube (gremionovorizontino.com.br) leva à "Loja autorizada", a
@@ -85,6 +86,7 @@ export const novorizontinoStore: StoreSource = {
   slug: 'novorizontino',
   store: STORE,
   hosts: ['sportbilly.com.br', 'acdn-us.mitiendanube.com/stores/002/523/759'],
+  gallery: (product, get) => nuvemshopGallery(product.url, get),
   async load(get) {
     const items: Item[] = [];
     for (const list of LISTS) {

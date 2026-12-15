@@ -66,6 +66,7 @@ export const fluminenseStore: StoreSource = {
           listPrice: offer(priced).ListPrice ?? null,
           // O vteximg entrega a foto no tamanho pedido em /ids/<id>-<largura>-<altura>/.
           image: image.replace(/\/arquivos\/ids\/(\d+)(-\d+-\d+)?\//, '/arquivos/ids/$1-800-800/'),
+          images: (priced.images ?? []).map((i) => (i.imageUrl ?? '').replace(/\/arquivos\/ids\/(\d+)(-\d+-\d+)?\//, '/arquivos/ids/$1-800-800/')),
           url: `${STORE}/${p.linkText}/p`,
           sizes: skus.map((s) => ({ size: s.Tamanho?.[0] ?? s.name ?? '', available: (offer(s).AvailableQuantity ?? 0) > 0 })),
           category: p.categories?.[0] ?? null,

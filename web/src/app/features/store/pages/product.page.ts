@@ -16,7 +16,6 @@ import { firstValueFrom } from 'rxjs';
   template: `
     <section class="page">
       <div class="container">
-        <a class="link back" routerLink="/loja">← Voltar para a loja</a>
         @switch (state()) {
           @case ('loading') {
             <div class="layout"><div class="skeleton showcase"></div><div class="skeleton" style="height: 360px"></div></div>
@@ -78,7 +77,11 @@ import { firstValueFrom } from 'rxjs';
                   <p class="alert alert-ok" role="status">Adicionado! <a class="link" routerLink="/carrinho">Ver carrinho</a></p>
                 }
                 @if (p.sourceUrl) {
-                  <p class="hint">Foto e informações da loja oficial{{ p.club ? ' do ' + p.club.shortName : '' }}. <a class="link" [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer">Ver na loja oficial</a></p>
+                  @if (retailer(); as r) {
+                    <p class="hint">Foto e informações da {{ r }}, loja autorizada. <a class="link" [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer">Ver na {{ r }}</a></p>
+                  } @else {
+                    <p class="hint">Foto e informações da loja oficial{{ p.club ? ' do ' + p.club.shortName : '' }}. <a class="link" [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer">Ver na loja oficial</a></p>
+                  }
                 } @else {
                   <p class="hint">Arte exclusiva da Arquibancada. Produto de demonstração, sem vínculo com o clube.</p>
                 }
@@ -90,7 +93,6 @@ import { firstValueFrom } from 'rxjs';
     </section>
   `,
   styles: `
-    .back { display: inline-block; margin-bottom: var(--space-5); font-size: 14px; }
     .layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-7); align-items: start; }
     .showcase {
       position: relative;
@@ -103,7 +105,7 @@ import { firstValueFrom } from 'rxjs';
       overflow: hidden;
     }
     app-product-image { position: relative; --art-size: 66%; }
-    .showcase.photo app-product-image { width: 88%; height: 88%; }
+    .showcase.photo app-product-image { position: absolute; inset: 0; }
     .club { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-weight: 600; color: var(--text-2); }
     .details h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
     .price { margin: var(--space-4) 0 4px; font-size: 32px; font-weight: 800; }
@@ -137,6 +139,11 @@ export class ProductPage {
   protected readonly qty = signal(1);
   protected readonly added = signal(false);
   protected readonly selected = computed(() => this.product()?.sizes.find((s) => s.size === this.size()));
+  /** Loja autorizada (não a oficial do clube) de onde vieram foto e informações. */
+  protected readonly retailer = computed(() => {
+    const url = this.product()?.sourceUrl;
+    return url && /(^|\.)futfanatics\.com\.br$/.test(new URL(url).hostname) ? 'FutFanatics' : null;
+  });
   private readonly reloads = signal(0);
 
   constructor() {

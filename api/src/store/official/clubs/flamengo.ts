@@ -24,6 +24,8 @@ type Card = {
   href?: string;
   cta?: { href?: string } | null;
   media?: { url?: string } | null;
+  /** Galeria do produto; o primeiro item costuma ser uma referência ("$15:...") à foto principal. */
+  mediaGallery?: unknown[] | null;
   filterKeys?: string[];
 };
 
@@ -64,6 +66,8 @@ const objectAt = (text: string, start: number): unknown => {
   return null;
 };
 
+const big = (url: string) => url.replace(/\/arquivos\/ids\/(\d+)(-\d+-\d+)?/, '/arquivos/ids/$1-800-800');
+
 export const flamengoStore: StoreSource = {
   slug: 'flamengo',
   store: STORE,
@@ -93,7 +97,11 @@ export const flamengoStore: StoreSource = {
           price: card.priceValue ?? 0,
           listPrice: card.listPriceValue ?? null,
           // A vitrine pede a foto em 420 ou 485 px; o próprio vtexassets entrega maior trocando o "-L-A".
-          image: (card.media?.url ?? '').replace(/\/arquivos\/ids\/(\d+)(-\d+-\d+)?/, '/arquivos/ids/$1-800-800'),
+          image: big(card.media?.url ?? ''),
+          images: (card.mediaGallery ?? []).flatMap((m) => {
+            const url = (m as { url?: unknown } | null)?.url;
+            return typeof url === 'string' ? [big(url)] : [];
+          }),
           url: new URL(href, STORE).href,
           sizes: (card.filterKeys ?? []).filter((k) => SIZE_KEY.test(k)).map((k) => ({ size: k.toUpperCase(), available: true })),
           category: card.categories?.[0] ?? null,
