@@ -77,8 +77,8 @@
   --space-8: 64px;
 
   --container: 1280px;
-  /* Barra (72) + faixa de escudos (36, só em telas largas) + linhas */
-  --header-h: 110px;
+  /* Barra (72) + linha */
+  --header-h: 73px;
 
   /* Movimento (Emil Kowalski): saída mais rápida que a entrada, nada acima de 300 ms */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -89,12 +89,6 @@
   --dur-calm: 360ms;
   --dur-calm-img: 600ms;
   --ease-calm: cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-@media (max-width: 1100px) {
-  :root {
-    --header-h: 73px;
-  }
 }
 
 @media (max-width: 900px) {

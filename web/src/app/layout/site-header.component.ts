@@ -7,10 +7,10 @@ import { FootballApiService } from '@core/football/football-api.service';
 import type { ClubBadge } from '@core/football/football.models';
 import { CartService } from '@core/store/cart.service';
 import { ClubCrestComponent } from '@shared/club-crest.component';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, of } from 'rxjs';
 
 /**
- * Cabeçalho: faixa com os escudos da edição atual (no computador) e a barra principal.
+ * Cabeçalho: marca, navegação e conta.
  * Barra sólida, sem vidro nem sombra; a página ativa ganha um traço amarelo embaixo.
  */
 @Component({
@@ -18,22 +18,6 @@ import { catchError, map, of, switchMap } from 'rxjs';
   imports: [RouterLink, RouterLinkActive, ClubCrestComponent],
   template: `
     <header class="header">
-      @if (strip().length) {
-        <nav class="strip" aria-label="Clubes da Série A">
-          <div class="strip-inner">
-            <span class="strip-label">Série A {{ stripYear() }}</span>
-            <ul>
-              @for (club of strip(); track club.id) {
-                <li>
-                  <a [routerLink]="['/clubes', club.slug]" [title]="club.name" [attr.aria-label]="club.name">
-                    <app-club-crest [club]="club" [size]="22" />
-                  </a>
-                </li>
-              }
-            </ul>
-          </div>
-        </nav>
-      }
       <div class="bar">
         <div class="inner">
           <a class="brand" routerLink="/" aria-label="Arquibancada, página inicial">
@@ -86,15 +70,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
   styles: `
     .header { --edge: clamp(16px, 2.5vw, 40px); position: fixed; inset: 0 0 auto; z-index: 50; }
 
-    /* Faixa de escudos */
-    .strip { background: var(--bg); border-bottom: 1px solid var(--line); }
-    /* Faixa e barra ocupam a largura toda: marca colada no início, conta colada no fim */
-    .strip-inner { display: flex; align-items: center; gap: var(--space-4); height: 36px; padding-inline: var(--edge); }
-    .strip-label { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-3); }
-    .strip ul { display: flex; flex: 1; justify-content: space-between; gap: 2px; margin: 0; padding: 0; list-style: none; overflow: hidden; }
-    .strip a { display: grid; place-items: center; height: 32px; padding: 0 4px; border-radius: var(--radius-sm); opacity: 0.8; transition: opacity var(--dur-hover) ease, background-color var(--dur-hover) ease; }
-
-    /* Barra principal */
+    /* Barra na largura toda: marca colada no início, conta colada no fim */
     .bar { background: var(--bg); border-bottom: 1px solid var(--line); }
     .inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-6); height: 72px; padding-inline: var(--edge); }
     .brand { justify-self: start; display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: 20px; letter-spacing: -0.01em; text-transform: uppercase; text-decoration: none; }
@@ -115,15 +91,10 @@ import { catchError, map, of, switchMap } from 'rxjs';
     .dot { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; border: 2px solid var(--bg); border-radius: 50%; background: var(--win); }
 
     @media (hover: hover) and (pointer: fine) {
-      .strip a:hover { opacity: 1; background: var(--surface); }
       .nav a:not(.active):hover { color: var(--text); background: var(--surface); }
       .icon-btn:hover, .text-link:hover { background: var(--surface); }
       .user:hover { border-color: var(--text-3); }
       .user.on:hover { border-color: var(--text-2); }
-    }
-
-    @media (max-width: 1100px) {
-      .strip { display: none; }
     }
 
     @media (max-width: 900px) {
@@ -160,18 +131,6 @@ export class SiteHeaderComponent {
   private readonly football = inject(FootballApiService);
   private readonly favorites = inject(FavoriteClubService);
   protected readonly menuOpen = signal(false);
-
-  /** Clubes da temporada mais recente, em ordem alfabética, para a faixa de escudos. */
-  private readonly current = toSignal(
-    this.football.seasons$.pipe(
-      switchMap((seasons) => (seasons[0] ? this.football.standings(seasons[0].year) : of(null))),
-      map((res) => (res ? { year: res.season.year, clubs: res.rows.map((r) => r.club).sort((a, b) => a.shortName.localeCompare(b.shortName, 'pt-BR')) } : null)),
-      catchError(() => of(null)),
-    ),
-    { initialValue: null },
-  );
-  protected readonly strip = computed<ClubBadge[]>(() => this.current()?.clubs ?? []);
-  protected readonly stripYear = computed(() => this.current()?.year ?? '');
 
   private readonly allClubs = toSignal(this.football.clubs$.pipe(catchError(() => of([] as ClubBadge[]))), { initialValue: [] as ClubBadge[] });
   protected readonly favoriteClub = computed(() => this.allClubs().find((c) => c.id === this.favorites.clubId()) ?? null);
