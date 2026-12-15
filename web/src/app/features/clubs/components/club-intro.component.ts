@@ -31,22 +31,20 @@ const COUNT_MS = 900;
   selector: 'app-club-intro',
   imports: [ClubCrestComponent],
   template: `
-    @for (run of [run()]; track run) {
-      <div
-        class="intro"
-        [style.--c1]="club().primaryColor"
-        [style.--c2]="club().secondaryColor"
-        [style.--glow]="glow()"
-        [style.--len]="name().length"
-        aria-hidden="true"
-      >
-        <div class="streaks"><i></i><i></i><i></i></div>
-        <p class="name">{{ name() }}</p>
-        <div class="crest">
-          <app-club-crest [club]="club()" [size]="300" [showStar]="false" />
-        </div>
+    <div
+      class="intro"
+      [style.--c1]="club().primaryColor"
+      [style.--c2]="club().secondaryColor"
+      [style.--glow]="glow()"
+      [style.--len]="name().length"
+      aria-hidden="true"
+    >
+      <div class="streaks"><i></i><i></i><i></i></div>
+      <p class="name">{{ name() }}</p>
+      <div class="crest">
+        <app-club-crest [club]="club()" [size]="300" [showStar]="false" />
       </div>
-    }
+    </div>
     <dl class="counters">
       @for (c of counters(); track c.label; let i = $index) {
         <div [style.--i]="i">
@@ -55,10 +53,6 @@ const COUNT_MS = 900;
         </div>
       }
     </dl>
-    <button class="replay" type="button" (click)="replay()">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      Rever abertura
-    </button>
   `,
   styles: `
     :host { position: relative; display: block; overflow: hidden; container-type: inline-size; }
@@ -89,7 +83,6 @@ const COUNT_MS = 900;
     .counters dd { margin: 0; font-size: clamp(1.6rem, 3.4cqi, 2.6rem); font-weight: var(--display-weight); font-stretch: var(--display-stretch); line-height: 1; font-variant-numeric: tabular-nums; }
     .counters dt { font-size: 12px; font-weight: 600; color: var(--text-3); text-align: right; }
 
-    .replay { position: absolute; top: var(--space-4); right: max(var(--space-5), calc((100% - var(--container)) / 2)); z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease; }
 
     @keyframes streak {
       0% { opacity: 0; transform: translateX(-60%) rotate(-8deg); }
@@ -101,16 +94,12 @@ const COUNT_MS = 900;
     @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
-    @media (hover: hover) and (pointer: fine) {
-      .replay:hover { color: var(--text); border-color: var(--text-3); }
-    }
     @media (max-width: 700px) {
       .intro { height: 240px; }
       .name { bottom: 24%; }
       .counters { position: static; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-5) var(--space-4); }
       .counters div { justify-items: start; }
       .counters dt { text-align: left; }
-      .replay { top: var(--space-3); min-height: 32px; padding: 0 10px; font-size: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .intro::before, .streaks i, .name, .crest, .counters div { animation: none; }
@@ -122,7 +111,6 @@ export class ClubIntroComponent {
   readonly club = input.required<ClubBadge>();
   readonly counters = input<IntroCounter[]>([]);
 
-  protected readonly run = signal(0);
   /** Valores exibidos durante a contagem; vazio = valor final. */
   protected readonly shown = signal<(number | undefined)[]>([]);
   protected readonly name = computed(() => this.club().shortName.toLocaleUpperCase('pt-BR'));
@@ -138,11 +126,6 @@ export class ClubIntroComponent {
   constructor() {
     afterNextRender(() => this.count());
     inject(DestroyRef).onDestroy(() => this.stop());
-  }
-
-  protected replay(): void {
-    this.run.update((n) => n + 1);
-    this.count();
   }
 
   /** Conta de 0 até o valor de cada número, depois que o escudo entra. */

@@ -44,7 +44,7 @@ import { catchError, of } from 'rxjs';
               }
             </a>
             @if (auth.isAdmin()) {
-              <a class="text-link admin" routerLink="/admin">Painel</a>
+              <a class="text-link admin" routerLink="/admin">Painel de Admin.</a>
             }
             <a
               class="icon-btn user"

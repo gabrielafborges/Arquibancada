@@ -19,7 +19,7 @@ function luminance(hex: string): number {
 
 /**
  * Jogo em faixa larga e escura: as cores dos dois clubes ao fundo (mandante à esquerda), com os escudos
- * grandes e apagados; horário à esquerda, confronto no meio, situação e um cartão com o placar à direita.
+ * grandes e apagados; horário à esquerda, confronto com o placar no meio e a situação logo abaixo.
  */
 @Component({
   selector: 'app-fixture-band',
@@ -46,40 +46,44 @@ function luminance(hex: string): number {
           <span class="team">
             <app-side-crest [side]="m.home" [size]="34" />
             <strong>{{ name(m.home) }}</strong>
+            @if (hasScore(m)) {
+              <b class="side-score">{{ m.home.score }}</b>
+            }
           </span>
-          <span class="vs">x</span>
+          @if (hasScore(m)) {
+            <span class="score">{{ m.home.score }}<em>x</em>{{ m.away.score }}</span>
+          } @else {
+            <span class="vs">x</span>
+          }
           <span class="team">
             <strong>{{ name(m.away) }}</strong>
             <app-side-crest [side]="m.away" [size]="34" />
+            @if (hasScore(m)) {
+              <b class="side-score">{{ m.away.score }}</b>
+            }
           </span>
+        </span>
+        <span class="status" [class.live]="m.state === 'ao_vivo'" [class.done]="m.state === 'encerrado'">
+          @switch (m.state) {
+            @case ('ao_vivo') {
+              <i></i>Ao vivo{{ m.clock ? ' · ' + m.clock : '' }}
+            }
+            @case ('encerrado') {
+              Encerrado
+            }
+            @default {
+              Agendado
+            }
+          }
         </span>
         @if (m.venue) {
           <small class="venue">{{ m.venue.name }}{{ m.venue.city ? ' · ' + m.venue.city : '' }}</small>
         }
       </span>
 
-      <span class="status" [class.live]="m.state === 'ao_vivo'">
-        @switch (m.state) {
-          @case ('ao_vivo') {
-            <i></i>Ao vivo
-          }
-          @case ('encerrado') {
-            Encerrado
-          }
-          @default {
-            Agendado
-          }
-        }
-      </span>
-
-      <span class="tile" [class.live]="m.state === 'ao_vivo'" aria-hidden="true">
-        @if (m.home.score !== null && m.away.score !== null) {
-          <span class="score">{{ m.home.score }}<em>–</em>{{ m.away.score }}</span>
-          <small>{{ m.state === 'ao_vivo' ? (m.clock || 'Ao vivo') : 'Ficha do jogo' }}</small>
-        } @else {
-          <span class="day">{{ m.date | date: 'dd' }}<em>{{ m.date | date: 'MMM' }}</em></span>
-          <small>Ficha do jogo</small>
-        }
+      <span class="cta" aria-hidden="true">
+        Ficha do jogo
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </span>
     </a>
   `,
@@ -87,7 +91,7 @@ function luminance(hex: string): number {
     :host { display: block; }
     .band {
       position: relative; isolation: isolate; overflow: hidden;
-      display: grid; grid-template-columns: 112px 108px minmax(0, 1fr) 120px 148px; align-items: center; gap: var(--space-4);
+      display: grid; grid-template-columns: 112px 108px minmax(0, 1fr) 148px; align-items: center; gap: var(--space-4);
       min-height: 104px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
       border-radius: var(--radius-lg); color: #fff; text-decoration: none;
       background:
@@ -113,59 +117,55 @@ function luminance(hex: string): number {
     .comp { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
     .comp i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
-    .match { display: grid; justify-items: center; gap: 6px; min-width: 0; }
-    .teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); width: 100%; }
+    .match { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+    .teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-4); width: 100%; }
     .team { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
     .team:first-child { justify-content: flex-end; }
     .team strong { overflow: hidden; font-size: 19px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .side-score { display: none; }
     .vs { font-family: var(--font-serif); font-size: 22px; font-style: italic; color: rgba(255, 255, 255, 0.7); }
+    /* Placar no meio do confronto */
+    .score { font-family: var(--font-display); font-size: 34px; font-weight: var(--display-weight); font-stretch: var(--display-stretch); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+    .score em { margin: 0 10px; font-family: var(--font-serif); font-size: 24px; font-style: italic; font-weight: 400; font-stretch: normal; color: rgba(255, 255, 255, 0.7); }
     .venue { max-width: 100%; overflow: hidden; font-size: 12px; color: rgba(255, 255, 255, 0.66); text-overflow: ellipsis; white-space: nowrap; }
 
-    .status { justify-self: end; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); }
-    .status.live { color: #fff; }
-    .status i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pulse 1.2s ease-in-out infinite alternate; }
+    /* Situação logo abaixo do placar, em etiqueta legível */
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+    .status.done { background: #fff; box-shadow: none; color: #0b1220; }
+    .status.live { background: #dc2626; box-shadow: none; }
+    .status i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.2s ease-in-out infinite alternate; }
 
-    /* Cartão à direita: placar (ou data) sobre as cores dos dois clubes */
-    .tile { display: grid; place-content: center; justify-items: center; gap: 2px; align-self: stretch; min-height: 80px; border-radius: var(--radius); overflow: hidden;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--home) 82%, #000) 0 50%, color-mix(in srgb, var(--away) 82%, #000) 50% 100%);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
-    .tile .score, .tile .day { font-family: var(--font-display); font-size: 30px; font-weight: var(--display-weight); font-stretch: var(--display-stretch); line-height: 1; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
-    .tile .score em { margin: 0 4px; font-style: normal; opacity: 0.7; }
-    .tile .day em { margin-left: 4px; font-family: var(--font-serif); font-size: 20px; font-style: italic; font-weight: 400; font-stretch: normal; text-transform: lowercase; }
-    .tile small { padding: 2px 8px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.45); font-size: 11px; font-weight: 700; }
-    .tile.live small { background: #ef4444; }
+    .cta { justify-self: end; display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px 8px 14px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); font-size: 13px; font-weight: 700; white-space: nowrap; transition: background-color var(--dur-hover) ease; }
 
     @keyframes pulse { to { opacity: 0.35; } }
     @media (hover: hover) and (pointer: fine) {
       .band:hover .ghost { opacity: 0.24; }
+      .band:hover .cta { background: rgba(0, 0, 0, 0.55); }
       .band:hover .ghost.home { transform: translate(-50%, -50%) rotate(-6deg) scale(1.06); }
       .band:hover .ghost.away { transform: translate(-50%, -50%) rotate(6deg) scale(1.06); }
     }
     @media (max-width: 1240px) {
-      .band { grid-template-columns: 104px minmax(0, 1fr) 112px 132px; }
+      .band { grid-template-columns: 104px minmax(0, 1fr) 140px; }
       .comp { display: none; }
     }
     @media (max-width: 1000px) {
-      .band { grid-template-columns: 96px minmax(0, 1fr) 132px; }
-      .status { display: none; }
+      .band { grid-template-columns: 88px minmax(0, 1fr); }
+      .cta { display: none; }
     }
-    /* Celular: horário em cima, um time por linha e o placar (ou a data) num bloco à direita */
+    /* Celular: horário em cima, um time por linha com o gol ao lado, e a situação embaixo */
     @media (max-width: 640px) {
-      .band { grid-template-columns: minmax(0, 1fr) 84px; grid-template-areas: 'when tile' 'match tile'; gap: var(--space-2) var(--space-3); padding: var(--space-4); }
-      .when { grid-area: when; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-3); }
+      .band { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }
+      .when { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-3); }
       .when b { font-size: 22px; }
-      .match { grid-area: match; justify-items: start; }
-      .teams { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-      .team:first-child { justify-content: flex-start; }
-      .team:last-child { flex-direction: row-reverse; justify-content: flex-end; }
+      .match { justify-items: start; }
+      .teams { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .team, .team:first-child { justify-content: flex-start; }
+      .team:last-child app-side-crest { order: -1; }
       .team app-side-crest { flex-shrink: 0; }
-      .team strong { font-size: 16px; }
-      .vs { display: none; }
+      .team strong { flex: 1; font-size: 16px; }
+      .side-score { display: block; font-family: var(--font-display); font-size: 24px; font-weight: var(--display-weight); font-stretch: var(--display-stretch); line-height: 1; }
+      .score, .vs { display: none; }
       .venue { text-align: left; }
-      .tile { grid-area: tile; min-height: 0; }
-      .tile .score, .tile .day { font-size: 22px; }
-      .tile .day em { font-size: 15px; }
-      .tile small { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       .status i { animation: none; }
@@ -187,6 +187,10 @@ export class FixtureBandComponent {
     const club = side.club;
     if (!club) return NEUTRAL;
     return [club.primaryColor, club.secondaryColor].find((c) => luminance(c) < 0.55) ?? NEUTRAL;
+  }
+
+  protected hasScore(m: MatchSummary): boolean {
+    return m.home.score !== null && m.away.score !== null;
   }
 
   protected label(m: MatchSummary): string {

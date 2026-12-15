@@ -8,7 +8,7 @@ import { AuthService } from '@core/auth/auth.service';
   template: `
     <div class="shell">
       <aside class="side glass">
-        <p class="eyebrow">Painel</p>
+        <p class="eyebrow">Painel de Admin.</p>
         <nav aria-label="Administração">
           @for (l of links; track l.path) {
             <a [routerLink]="l.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: l.exact }">{{ l.label }}</a>

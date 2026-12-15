@@ -16,9 +16,7 @@ type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ok'; page: Produ
   template: `
     <section class="page">
       <div class="container">
-        <p class="eyebrow">Loja</p>
-        <h1 class="display">Vista a <span class="accent">camisa</span></h1>
-        <p class="lead">Camisas dos 20 clubes da Série A, linha de treino e acessórios. Pagamento de teste: nada é cobrado.</p>
+        <h1 class="sr-only">Loja</h1>
 
         <form class="filters glass" (submit)="$event.preventDefault(); search(q.value)" role="search">
           <input #q class="input" type="search" placeholder="Buscar produto ou clube" [value]="busca() ?? ''" maxlength="60" aria-label="Buscar" />
@@ -91,7 +89,7 @@ type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ok'; page: Produ
       display: grid;
       grid-template-columns: 1fr 220px 180px;
       gap: var(--space-3);
-      margin-top: var(--space-6);
+      margin-top: 0;
       padding: var(--space-3);
       border-radius: var(--radius);
     }
