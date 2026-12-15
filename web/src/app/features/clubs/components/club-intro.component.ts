@@ -62,7 +62,7 @@ const COUNT_MS = 900;
   `,
   styles: `
     :host { position: relative; display: block; overflow: hidden; container-type: inline-size; }
-    .intro { position: relative; display: grid; place-items: center; height: clamp(300px, 48cqi, 600px); }
+    .intro { position: relative; display: grid; place-items: center; height: clamp(240px, 30cqi, 420px); }
 
     /* Brilho da cor do clube atrás do escudo */
     .intro::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 36% 64% at 50% 56%, color-mix(in srgb, var(--glow) 55%, transparent) 0, transparent 70%); animation: fade 900ms var(--ease-out) 700ms both; }
@@ -75,12 +75,12 @@ const COUNT_MS = 900;
     .streaks i:nth-child(3) { margin-top: 26px; height: 4px; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation-delay: 170ms; }
 
     /* Nome gigante ao fundo: o tamanho cabe na largura conforme o número de letras */
-    .name { position: absolute; inset: auto 0 27%; margin: 0; text-align: center; white-space: nowrap; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: min(15rem, calc(92cqi / (var(--len) * 0.86))); line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase;
+    .name { position: absolute; inset: auto 0 27%; margin: 0; text-align: center; white-space: nowrap; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: min(11rem, calc(92cqi / (var(--len) * 0.86))); line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase;
       background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--glow) 30%, #ffffff) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: rise 800ms var(--ease-out) 450ms both; }
 
     /* Escudo na frente das letras */
-    .crest { position: relative; z-index: 1; width: clamp(150px, 26cqi, 300px); margin-top: 6%; aspect-ratio: 1; filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.55)); animation: crest 700ms var(--ease-out) 850ms both; }
+    .crest { position: relative; z-index: 1; width: clamp(120px, 17cqi, 220px); margin-top: 4%; aspect-ratio: 1; filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.55)); animation: crest 700ms var(--ease-out) 850ms both; }
     .crest app-club-crest { width: 100%; height: 100%; }
     .crest ::ng-deep .crest { width: 100% !important; height: 100% !important; }
 
@@ -105,7 +105,7 @@ const COUNT_MS = 900;
       .replay:hover { color: var(--text); border-color: var(--text-3); }
     }
     @media (max-width: 700px) {
-      .intro { height: 300px; }
+      .intro { height: 240px; }
       .name { bottom: 24%; }
       .counters { position: static; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-5) var(--space-4); }
       .counters div { justify-items: start; }
