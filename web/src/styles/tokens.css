@@ -2,6 +2,7 @@
  * Arquibancada · sistema visual
  * Fundo branco, tinta quase preta, superfícies cinza bem claras sem borda.
  * UMA cor de destaque (amarelo) só como preenchimento: botão, pílula, estrela. Linhas e foco usam a tinta.
+ * Títulos editoriais misturam a Archivo pesada com um trecho em itálico com serifa (.headline em).
  * Blocos de destaque (placar, cabeçalho do clube, rodapé) usam .stage: o mesmo sistema no escuro,
  * com o brilho da cor do clube atrás do escudo.
  */
@@ -58,6 +59,8 @@
   --display-stretch: 125%;
   --display-weight: 900;
   --font-body: 'Archivo', system-ui, sans-serif;
+  /* Itálico editorial, só em trechos curtos de títulos (ao lado da Archivo pesada) */
+  --font-serif: 'Instrument Serif', Georgia, serif;
 
   --radius-sm: 6px;
   --radius: 10px;
