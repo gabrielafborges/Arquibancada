@@ -2,7 +2,7 @@ import type { Routes } from '@angular/router';
 import { adminGuard, authGuard } from '@core/auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', title: 'Arquibancada · Brasileirão', loadComponent: () => import('@features/home/home.page').then((m) => m.HomePage) },
+  { path: '', title: 'Arquibancada · Brasileirão', data: { backButton: false }, loadComponent: () => import('@features/home/home.page').then((m) => m.HomePage) },
   { path: '', loadChildren: () => import('@features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
   { path: '', loadChildren: () => import('@features/store/store.routes').then((m) => m.STORE_ROUTES) },
   { path: 'tabela', loadChildren: () => import('@features/standings/standings.routes').then((m) => m.STANDINGS_ROUTES) },

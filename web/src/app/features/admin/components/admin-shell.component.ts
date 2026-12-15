@@ -26,7 +26,7 @@ import { AuthService } from '@core/auth/auth.service';
       gap: var(--space-5);
       width: min(100% - 2 * var(--space-4), 1400px);
       margin: 0 auto;
-      padding: calc(var(--header-h) + var(--space-6)) 0 var(--space-8);
+      padding: calc(var(--header-h) + var(--back-h, 0px) + var(--space-6)) 0 var(--space-8);
       min-height: 100svh;
     }
     .side { position: sticky; top: calc(var(--header-h) + var(--space-5)); align-self: start; padding: var(--space-4); border-radius: var(--radius); }

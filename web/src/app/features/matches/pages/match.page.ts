@@ -26,8 +26,6 @@ const EVENT_LABEL: Record<MatchEvent['kind'], string> = {
   template: `
     <section class="page">
       <div class="container narrow">
-        <a class="back" routerLink="/jogos">← Todos os jogos</a>
-
         @switch (state()) {
           @case ('loading') {
             <div class="skeleton" style="height: 320px"></div>
@@ -207,7 +205,6 @@ const EVENT_LABEL: Record<MatchEvent['kind'], string> = {
   `,
   styles: `
     .narrow { max-width: 880px; }
-    .back { display: inline-block; margin-bottom: var(--space-4); font-size: 15px; }
     /* Placar como palco: fundo escuro com o brilho da cor de cada clube atrás do escudo */
     .board { position: relative; overflow: hidden; padding: var(--space-5) var(--space-6) var(--space-6); border-radius: var(--radius-lg);
       background:

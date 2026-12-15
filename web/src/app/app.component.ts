@@ -10,13 +10,13 @@ import { SiteHeaderComponent } from '@layout/site-header.component';
   template: `
     <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
     <app-site-header />
-    <main id="conteudo"><router-outlet /></main>
     <app-back-button />
+    <main id="conteudo"><router-outlet /></main>
     <app-site-footer />
   `,
   // Página curta: o rodapé fica no fim da tela em vez de deixar uma faixa vazia embaixo.
   styles: `
-    :host { display: flex; flex-direction: column; min-height: 100svh; }
+    :host { position: relative; display: flex; flex-direction: column; min-height: 100svh; }
     main { flex: 1; }
   `,
 })

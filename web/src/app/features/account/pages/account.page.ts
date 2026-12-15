@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,28 +13,49 @@ import { catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-account-page',
-  imports: [ReactiveFormsModule, RouterLink, ClubCrestComponent],
+  imports: [ReactiveFormsModule, RouterLink, ClubCrestComponent, DatePipe],
   template: `
     <section class="page">
-      <div class="container">
-        <p class="eyebrow">Minha conta</p>
-        <h1 class="display">Olá, {{ firstName() }}</h1>
-        <nav class="shortcuts">
-          <a class="btn btn-quiet" routerLink="/conta/pedidos">Meus pedidos</a>
-          <a class="btn btn-quiet" routerLink="/loja">Ir para a loja</a>
-        </nav>
+      <div class="container column">
+        <header class="head">
+          <p class="eyebrow">Minha conta</p>
+          <h1 class="hello">Olá, {{ firstName() }}</h1>
+          <nav class="shortcuts">
+            <a class="btn btn-quiet" routerLink="/conta/pedidos">Meus pedidos</a>
+            <a class="btn btn-quiet" routerLink="/loja">Ir para a loja</a>
+          </nav>
+        </header>
 
-        <div class="grid">
-          <div class="form-card form">
-            <h2>Clube do coração</h2>
-            <div class="fav-preview">
-              @if (favoriteClub(); as club) {
-                <app-club-crest [club]="club" [size]="40" />
-                <strong>{{ club.name }}</strong>
-              } @else {
-                <span class="hint">Nenhum clube escolhido.</span>
+        @if (auth.user(); as u) {
+          <section class="form-card data" aria-labelledby="dados">
+            <h2 id="dados">Seus dados</h2>
+            <dl>
+              <div><dt>Nome</dt><dd>{{ u.name }}</dd></div>
+              <div>
+                <dt>E-mail</dt>
+                <dd class="email">{{ u.email }} <span class="tag" [class.ok]="u.emailVerified">{{ u.emailVerified ? 'confirmado' : 'não confirmado' }}</span></dd>
+              </div>
+              <div>
+                <dt>Time do coração</dt>
+                <dd class="club">
+                  @if (favoriteClub(); as club) {
+                    <app-club-crest [club]="club" [size]="24" /> {{ club.name }}
+                  } @else {
+                    <span class="hint">Nenhum clube escolhido</span>
+                  }
+                </dd>
+              </div>
+              <div><dt>Conta criada em</dt><dd>{{ u.createdAt | date: "d 'de' MMMM 'de' y" }}</dd></div>
+              @if (u.role === 'admin') {
+                <div><dt>Tipo de conta</dt><dd>Administrador</dd></div>
               }
-            </div>
+            </dl>
+          </section>
+        }
+
+        <div class="stack">
+          <div class="form-card form">
+            <h2>Time do coração</h2>
             <div class="field">
               <label for="fav">Escolha o clube</label>
               <select id="fav" class="input" (change)="setFavorite($any($event.target).value)" [disabled]="!clubs().length">
@@ -49,7 +71,7 @@ import { catchError, of } from 'rxjs';
           </div>
 
           <form class="form-card form" [formGroup]="profile" (ngSubmit)="saveName()" novalidate>
-            <h2>Perfil</h2>
+            <h2>Editar nome</h2>
             <div class="field">
               <label for="name">Nome</label>
               <input id="name" class="input" formControlName="name" maxlength="60" autocomplete="name" />
@@ -83,15 +105,19 @@ import { catchError, of } from 'rxjs';
     </section>
   `,
   styles: `
-    .shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .fav-preview { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; }
-    .fav-preview strong { font-size: 18px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: var(--space-5);
-      margin-top: var(--space-6);
-    }
+    .column { max-width: 680px; }
+    .head { display: grid; gap: var(--space-2); }
+    .eyebrow { margin: 0; }
+    .hello { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+    .shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+    .data { margin-top: var(--space-6); }
+    dl { display: grid; gap: var(--space-4); margin: 0; }
+    dt { font-size: 13px; font-weight: 600; color: var(--text-3); }
+    dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+    .club { display: flex; align-items: center; gap: var(--space-2); }
+    .tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-weight: 700; vertical-align: middle; }
+    .tag.ok { background: var(--accent-soft); color: var(--text); }
+    .stack { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
     .form-card {
       width: auto;
       align-content: start;
